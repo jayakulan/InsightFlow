@@ -1,0 +1,5 @@
+# InsightFlow ML Service (Phase 5)
+# Placeholder for Python FastAPI ML microservice (Forecasting & Anomaly Detection)
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+pydantic>=2.9.0
