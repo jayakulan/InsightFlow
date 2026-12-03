@@ -7,8 +7,10 @@ import { Topbar } from "@/components/layout/topbar";
 import { useAuthStore } from "@/stores/auth-store";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import { workspaceService } from "@/services/workspace.service";
+import { useSignalR } from "@/hooks/use-signalr";
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
+  useSignalR();
   const router = useRouter();
   const token = useAuthStore((s) => s.token);
   const clearAuth = useAuthStore((s) => s.clearAuth);

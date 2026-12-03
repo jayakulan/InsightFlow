@@ -16,6 +16,10 @@ public class InsightFlowDbContext(DbContextOptions<InsightFlowDbContext> options
     public DbSet<DatasetImportJob> DatasetImportJobs => Set<DatasetImportJob>();
     public DbSet<ChatSession> ChatSessions => Set<ChatSession>();
     public DbSet<ChatMessage> ChatMessages => Set<ChatMessage>();
+    public DbSet<AnomalyEvent> AnomalyEvents => Set<AnomalyEvent>();
+    public DbSet<ForecastRun> ForecastRuns => Set<ForecastRun>();
+    public DbSet<ReportJob> ReportJobs => Set<ReportJob>();
+    public DbSet<Notification> Notifications => Set<Notification>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

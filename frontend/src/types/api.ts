@@ -319,3 +319,107 @@ export interface AiChatResponse {
   userMessage: ChatMessage;
   assistantMessage: ChatMessage;
 }
+
+// Phase 5: Anomaly Detection, Forecasting, Reports & SignalR
+export type AnomalySeverity = 1 | 2 | 3; // Low, Medium, High
+export type ReportJobStatus = 1 | 2 | 3 | 4; // Pending, Processing, Completed, Failed
+
+export interface AnomalyEvent {
+  id: string;
+  datasetId: string;
+  datasetName: string;
+  metric: string;
+  anomalyType: string;
+  severity: AnomalySeverity;
+  period: string;
+  actualValue: number;
+  expectedValue: number;
+  deviationPercent: number;
+  detector: string;
+  explanation: string;
+  createdAtUtc: string;
+}
+
+export interface AnalyzeAnomaliesResult {
+  datasetId: string;
+  datasetName: string;
+  engineUsed: string;
+  pointsAnalyzed: number;
+  anomaliesDetected: number;
+  anomalies: AnomalyEvent[];
+}
+
+export interface ForecastHistoricalPoint {
+  period: string;
+  label: string;
+  actualValue: number;
+}
+
+export interface ForecastPredictedPoint {
+  period: string;
+  label: string;
+  predictedValue: number;
+  lowerBound: number;
+  upperBound: number;
+}
+
+export interface ForecastEvaluation {
+  trainSize: number;
+  testSize: number;
+  mae: number;
+  rmse: number;
+  mape: number | null;
+}
+
+export interface ForecastRun {
+  id: string;
+  datasetId: string;
+  datasetName: string;
+  metric: string;
+  horizonMonths: number;
+  modelUsed: string;
+  engine: string;
+  evaluation: ForecastEvaluation;
+  historical: ForecastHistoricalPoint[];
+  predictions: ForecastPredictedPoint[];
+  disclaimer: string;
+  createdAtUtc: string;
+}
+
+export interface ReportJob {
+  id: string;
+  workspaceId: string;
+  datasetId: string;
+  datasetName: string;
+  title: string;
+  status: ReportJobStatus;
+  progressPercent: number;
+  progressMessage: string | null;
+  executiveSummary: string | null;
+  recommendations: string[];
+  hasPdf: boolean;
+  hasExcel: boolean;
+  errorMessage: string | null;
+  createdAtUtc: string;
+  completedAtUtc: string | null;
+}
+
+export interface NotificationItem {
+  id: string;
+  workspaceId: string;
+  title: string;
+  message: string;
+  category: string;
+  isRead: boolean;
+  relatedEntityId: string | null;
+  createdAtUtc: string;
+}
+
+export interface JobProgressEvent {
+  jobType: string;
+  jobId: string;
+  workspaceId: string;
+  status: string;
+  progressPercent: number;
+  message: string;
+}

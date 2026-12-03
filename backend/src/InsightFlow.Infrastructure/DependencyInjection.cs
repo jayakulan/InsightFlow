@@ -5,8 +5,11 @@ using InsightFlow.Domain.Interfaces;
 using InsightFlow.Infrastructure.AI;
 using InsightFlow.Infrastructure.Analytics;
 using InsightFlow.Infrastructure.Auth;
+using InsightFlow.Infrastructure.BackgroundJobs;
+using InsightFlow.Infrastructure.ExternalServices;
 using InsightFlow.Infrastructure.FileStorage;
 using InsightFlow.Infrastructure.Persistence.Context;
+using InsightFlow.Infrastructure.Reporting;
 using InsightFlow.Infrastructure.Repositories;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
@@ -71,6 +74,20 @@ public static class DependencyInjection
                     IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtOptions.Secret)),
                     ClockSkew = TimeSpan.FromSeconds(30)
                 };
+
+                options.Events = new JwtBearerEvents
+                {
+                    OnMessageReceived = context =>
+                    {
+                        var accessToken = context.Request.Query["access_token"];
+                        var path = context.HttpContext.Request.Path;
+                        if (!string.IsNullOrEmpty(accessToken) && path.StartsWithSegments("/hubs"))
+                        {
+                            context.Token = accessToken;
+                        }
+                        return Task.CompletedTask;
+                    }
+                };
             });
 
         services.AddAuthorization();
@@ -78,16 +95,26 @@ public static class DependencyInjection
         services.AddScoped<IWorkspaceRepository, WorkspaceRepository>();
         services.AddScoped<IDatasetRepository, DatasetRepository>();
         services.AddScoped<IChatRepository, ChatRepository>();
+        services.AddScoped<IIntelligenceRepository, IntelligenceRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<ITokenService, TokenService>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IFileStorageService, LocalFileStorageService>();
         services.AddScoped<IDatasetParser, DatasetParser>();
+        services.AddSingleton<IReportDocumentGenerator, ReportDocumentGenerator>();
+        services.AddSingleton<IBackgroundJobQueue, BackgroundJobQueue>();
+        services.AddHostedService<BackgroundJobWorker>();
 
         services.Configure<OpenAiOptions>(configuration.GetSection(OpenAiOptions.SectionName));
         services.AddHttpClient<IOpenAiChatClient, OpenAiChatClient>(client =>
         {
             client.Timeout = TimeSpan.FromSeconds(60);
+        });
+
+        services.Configure<MlServiceOptions>(configuration.GetSection(MlServiceOptions.SectionName));
+        services.AddHttpClient<IMlServiceClient, MlServiceClient>(client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(20);
         });
 
         return services;

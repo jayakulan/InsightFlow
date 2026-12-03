@@ -1,5 +1,7 @@
+using InsightFlow.API.Hubs;
 using InsightFlow.API.Middleware;
 using InsightFlow.Application;
+using InsightFlow.Application.Interfaces;
 using InsightFlow.Infrastructure;
 using InsightFlow.Infrastructure.Persistence;
 using Microsoft.OpenApi.Models;
@@ -8,6 +10,8 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddSignalR();
+builder.Services.AddSingleton<IRealtimeNotifier, SignalRRealtimeNotifier>();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -78,5 +82,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHub<NotificationHub>("/hubs/notifications");
 
 app.Run();

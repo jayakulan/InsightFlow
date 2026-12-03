@@ -40,6 +40,39 @@ public sealed partial class LocalFileStorageService(IHostEnvironment hostEnviron
         return Path.Combine(workspaceId.ToString("N"), fileName);
     }
 
+    public async Task<string> SaveBytesAsync(
+        Guid workspaceId,
+        string subFolder,
+        string fileName,
+        byte[] content,
+        CancellationToken cancellationToken = default)
+    {
+        var safeFolder = SanitizeFileName(subFolder);
+        var dir = Path.Combine(_rootDirectory, workspaceId.ToString("N"), safeFolder);
+        Directory.CreateDirectory(dir);
+
+        var safeName = SanitizeFileName(Path.GetFileName(fileName));
+        var fullPath = Path.GetFullPath(Path.Combine(dir, safeName));
+        if (!fullPath.StartsWith(_rootDirectory, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException("Invalid file storage path.");
+        }
+
+        await File.WriteAllBytesAsync(fullPath, content, cancellationToken);
+        return Path.Combine(workspaceId.ToString("N"), safeFolder, safeName);
+    }
+
+    public async Task<byte[]> ReadBytesAsync(string storageKey, CancellationToken cancellationToken = default)
+    {
+        var fullPath = Path.GetFullPath(Path.Combine(_rootDirectory, storageKey));
+        if (!fullPath.StartsWith(_rootDirectory, StringComparison.OrdinalIgnoreCase) || !File.Exists(fullPath))
+        {
+            throw new FileNotFoundException("Stored file was not found.", storageKey);
+        }
+
+        return await File.ReadAllBytesAsync(fullPath, cancellationToken);
+    }
+
     public Task DeleteIfExistsAsync(string storageKey, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(storageKey))

@@ -14,6 +14,10 @@ public static class DependencyInjection
         services.AddScoped<IDatasetService, DatasetService>();
         services.AddScoped<IAnalyticsService, AnalyticsService>();
         services.AddScoped<IAiAnalystService, AiAnalystService>();
+        services.AddScoped<IAnomalyDetectionService, AnomalyDetectionService>();
+        services.AddScoped<IForecastingService, ForecastingService>();
+        services.AddScoped<IReportService, ReportService>();
+        services.AddScoped<INotificationService, NotificationService>();
         return services;
     }
 }

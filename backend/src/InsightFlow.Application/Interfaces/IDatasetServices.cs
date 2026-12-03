@@ -42,6 +42,15 @@ public interface IFileStorageService
         Stream content,
         CancellationToken cancellationToken = default);
 
+    Task<string> SaveBytesAsync(
+        Guid workspaceId,
+        string subFolder,
+        string fileName,
+        byte[] content,
+        CancellationToken cancellationToken = default);
+
+    Task<byte[]> ReadBytesAsync(string storageKey, CancellationToken cancellationToken = default);
+
     Task DeleteIfExistsAsync(string storageKey, CancellationToken cancellationToken = default);
 }
 

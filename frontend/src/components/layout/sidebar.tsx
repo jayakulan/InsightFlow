@@ -22,9 +22,9 @@ export const NAV_ITEMS = [
   { label: "AI Data Analyst", href: "/ai-analyst", icon: Bot },
   { label: "Analytics", href: "/analytics", icon: BarChart3 },
   { label: "Datasets", href: "/datasets", icon: Database },
-  { label: "Forecasting", href: "/forecasting", icon: TrendingUp, badge: "Phase 5" },
-  { label: "Anomaly Detection", href: "/anomalies", icon: AlertTriangle, badge: "Phase 5" },
-  { label: "Reports", href: "/reports", icon: FileText, badge: "Phase 5" },
+  { label: "Forecasting", href: "/forecasting", icon: TrendingUp },
+  { label: "Anomaly Detection", href: "/anomalies", icon: AlertTriangle },
+  { label: "Reports", href: "/reports", icon: FileText },
   { label: "Settings", href: "/settings", icon: Settings },
 ];
 
@@ -86,11 +86,6 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
                 />
                 {item.label}
               </span>
-              {item.badge && (
-                <span className="rounded bg-secondary px-1.5 py-0.5 text-[10px] font-normal text-muted-foreground">
-                  {item.badge}
-                </span>
-              )}
             </Link>
           );
         })}
@@ -99,10 +94,10 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
       <div className="border-t border-border p-3">
         <div className="rounded-lg border border-border/80 bg-background/60 p-3">
           <p className="text-[11px] font-medium text-foreground">
-            Phase 1 Foundation
+            InsightFlow Intelligence
           </p>
           <p className="mt-0.5 text-[11px] text-muted-foreground">
-            Sample retail metrics active. Connect datasets in Phase 2.
+            Datasets, BI analytics, AI analyst, forecasting, anomalies &amp; reports active.
           </p>
         </div>
       </div>

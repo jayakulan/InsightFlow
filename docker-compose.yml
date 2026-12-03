@@ -35,8 +35,18 @@ services:
       Jwt__Audience: ${JWT_AUDIENCE:-InsightFlow.Client}
       Jwt__ExpirationMinutes: ${JWT_EXPIRATION_MINUTES:-60}
       Cors__AllowedOrigins__0: http://localhost:3000
+      MlService__BaseUrl: http://ml-service:8000
     ports:
       - "5000:5000"
+
+  ml-service:
+    build:
+      context: ./ml-service
+      dockerfile: Dockerfile
+    container_name: insightflow-ml
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
 
   frontend:
     build:
